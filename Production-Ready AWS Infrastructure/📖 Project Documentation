@@ -1,0 +1,328 @@
+# 📖 Project Documentation
+
+## Step 1 - Create a Custom VPC
+
+Create a VPC using the AWS VPC Console.
+
+The VPC contains:
+
+- 2 Public Subnets
+- 2 Private Subnets
+- Internet Gateway
+- NAT Gateway in each Availability Zone
+
+![images](images/1st.png)
+---
+
+
+## Step 2 - Create a Launch Template
+
+Create a Launch Template with:
+
+- Ubuntu Server
+- Instance Type
+- Key Pair
+- Security Group
+
+Do not manually select a subnet while creating the Launch Template.
+
+![images](images/4th.png)
+---
+
+## Step 3 - Create an Auto Scaling Group
+
+Create an Auto Scaling Group using the Launch Template.
+
+Configuration:
+
+- Minimum Capacity : 2
+- Desired Capacity : 2
+- Maximum Capacity : 4
+
+Choose:
+
+- Same VPC
+- Private Subnets
+
+The Auto Scaling Group launches two EC2 instances automatically.
+
+![images](images/3rd.png)
+---
+
+## Step 4 - Create a Bastion Host
+
+Launch one EC2 instance inside the Public Subnet.
+
+Purpose:
+
+- Secure SSH access
+- Access Private EC2 instances
+- Prevent direct internet access to private servers
+
+![images](images/5th.png)
+---
+
+## Step 5 - Connect to Private EC2 Instances
+
+Copy the PEM file to Bastion Host
+
+```bash
+scp -i AWS-prod.pem AWS-prod.pem ubuntu@<Bastion-Public-IP>:/home/ubuntu/
+```
+![images](images/scp.png)
+
+Login to Bastion Host
+
+```bash
+ssh -i AWS-prod.pem ubuntu@<Bastion-Public-IP>
+```
+![images](images/ssh.png)
+
+Give permission
+
+```bash
+chmod 400 AWS-prod.pem
+```
+
+Login to Private EC2
+
+```bash
+ssh -i AWS-prod.pem ubuntu@<Private-IP>
+```
+
+![images](images/EC2.png)
+---
+
+## Step 6 - Deploy Websites
+
+### EC2 Instance 1
+
+Create:
+
+```
+index.html
+```
+
+Restaurant Website
+
+Run:
+
+```bash
+python3 -m http.server 8000
+```
+
+---
+
+### EC2 Instance 2
+
+Create:
+
+```
+index.html
+```
+
+Cafe Website
+
+Run:
+
+```bash
+python3 -m http.server 8000
+```
+![images](images/EC2.png)
+
+---
+
+## Step 7 - Create Target Group
+
+Configuration
+
+Protocol
+
+```
+HTTP
+```
+
+Port
+
+```
+8000
+```
+
+Target Type
+
+```
+Instance
+```
+
+Register both EC2 instances.
+
+Wait until both instances become **Healthy**.
+
+![images](images/TG.png)
+---
+
+## Step 8 - Create an Application Load Balancer
+
+Configuration
+
+Type
+
+```
+Internet Facing
+```
+
+Listener
+
+```
+HTTP : 80
+```
+
+Forward requests to
+
+```
+Target Group
+```
+![images](images/LB.png)
+---
+
+## Step 9 - Verify
+
+Open the ALB DNS Name
+
+```
+http://<ALB-DNS>
+```
+
+Refresh the page multiple times.
+
+The Application Load Balancer distributes traffic between:
+
+- Restaurant Website
+- Cafe Website
+
+![images](images/op.png)
+
+---
+
+# 🔧 Troubleshooting
+
+## Target Status is Unhealthy
+
+### Check if Python Server is Running
+
+```bash
+sudo ss -tulnp | grep 8000
+```
+
+---
+
+### Test Locally
+
+```bash
+curl localhost:8000
+```
+
+---
+
+### Test from Bastion Host
+
+```bash
+curl http://<Private-IP>:8000
+```
+
+---
+
+### Verify
+
+- Security Group Rules
+- Health Check Path
+- Target Group Port
+- Listener Port
+
+---
+
+## Only One Website Appears
+
+Possible Reasons
+
+- Browser Cache
+- Sticky Sessions
+- One Target Unhealthy
+
+Use
+
+```
+Ctrl + Shift + R
+```
+
+to perform a Hard Refresh.
+
+---
+
+# 📚 Learning Outcomes
+
+After completing this project, I learned:
+
+- AWS VPC Networking
+- Public & Private Subnets
+- Internet Gateway
+- NAT Gateway
+- Bastion Host
+- Auto Scaling Group
+- Launch Templates
+- Application Load Balancer
+- Target Groups
+- Health Checks
+- Security Groups
+- High Availability
+- Production Architecture
+- Troubleshooting Load Balancers
+
+---
+
+# 🚀 Future Enhancements
+
+- Dockerize the Application
+- Deploy using Amazon ECS
+- Configure Route 53
+- Enable HTTPS using ACM
+- Use Amazon CloudFront
+- Store Static Files in Amazon S3
+- Configure CloudWatch Monitoring
+- Implement CI/CD using GitHub Actions
+- Provision Infrastructure using Terraform
+
+---
+
+# 📸 Screenshots
+
+Add the following screenshots:
+
+- VPC
+- Public Subnets
+- Private Subnets
+- Route Tables
+- Internet Gateway
+- NAT Gateway
+- Bastion Host
+- Auto Scaling Group
+- Launch Template
+- Target Group
+- Application Load Balancer
+- Healthy Targets
+- EC2 Instances
+- Restaurant Website
+- Cafe Website
+- Architecture Diagram
+
+---
+
+# 👨‍💻 Author
+
+**Sri Padma Chinta**
+
+Cloud & DevOps Engineer
+
+---
+
+⭐ If you found this project helpful, don't forget to give it a Star!
